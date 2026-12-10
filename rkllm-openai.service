@@ -1,0 +1,19 @@
+[Unit]
+Description=OpenAI-compatible facade for RKLLM on RK3588 NPU
+After=rkllm.service network-online.target
+Wants=rkllm.service
+
+[Service]
+Type=simple
+Environment=RKLLM_BACKEND=http://127.0.0.1:8080/rkllm_chat
+Environment=LISTEN_HOST=0.0.0.0
+Environment=LISTEN_PORT=8090
+Environment=MODEL_NAME=qwen3-8b-abliterated
+Environment=QUEUE_TIMEOUT=600
+ExecStart=/usr/bin/python3 /opt/AiModel/rkllm/rkllm-openai.py
+Restart=on-failure
+RestartSec=3
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

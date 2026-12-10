@@ -1,0 +1,7 @@
+# Firmware images are published as GitHub Release assets, not tracked in git
+*.img
+*.img.gz
+*.img.xz
+*.iso
+Thumbs.db
+desktop.ini

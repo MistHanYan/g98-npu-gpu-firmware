@@ -1,0 +1,48 @@
+# BDY-G98 NPU + GPU + RKLLM 固件校验值（v7 为推荐版本）
+# v7 生成 2026-12-07 19:07 (+0800)，pigz -9 -p14；gz 已做全量流式解压回环 sha256 比对
+# v7 = v6 + RKLLM runtime 1.3.1 + 1.3.1 ABI 绑定（Python ctypes 已同步改）
+#   改动明细/兼容性见 rkllm-runtime-1.3.1/README.md
+#   已刷 v4/v5/v6 的板子可用 rkllm-1.3.1-hotfix/install-rkllm-1.3.1.sh 热更新（目录内有独立 SHA256SUMS）
+
+10e3e6d1eaeca321c3df9e2aee96a7e092bbbda3b17873c9cd09e05cec7ba627  Armbian_26.11.0_rockchip_bdy-g98_trixie_6.1.157-rk3588_npu_gpu_rkllm131_server_2026.12.07_v7.img.gz   推荐 NPU+GPU+RKLLM1.3.1 (1135954840 bytes)
+e3a3ee4905e11457b3a00fe721c07c1009c2b6071b10ab9a19e77d23882c91f1  v7 解压后镜像 (3699376128 bytes)
+
+# v7 相对 v6：两份 librkllmrt.so 1.2.3 -> 1.3.1（sha256 f25e9b09…，1.2.3 保留 *.1.2.3.bak）；
+#   flask_server.py / gradio_server.py / rkllm_probe.py 按 1.3.1 ABI 改结构体
+#   （RKLLMParam 208->184、RKLLMInferParam 32->40、RKLLMMultiModalInput 48->192、RKLLMInput 64->208）；
+#   新增 /opt/AiModel/rkllm/rkllm-1.3.1.h、RKLLM-1.3.1-NOTES.md、RKLLM-RUNTIME-VERSION；
+#   内核 rknpu 0.9.8 / NPU / GPU / docker / rkllm.service(仍 disable) 均未改
+
+60129a665224b0ea7fb5f8d2cbbd5eaea24013c507bc87221f35e45a690c9a20  Armbian_26.11.0_rockchip_bdy-g98_trixie_6.1.157-rk3588_npu_gpu_server_2026.12.07_v6.img.gz   NPU+GPU 上一版(1146812610 bytes)
+69a1a8243fe3ad6d0f4bc8ed59cc1f97b225aca08b5e581500381a166029eaf6  v6 解压后镜像 (3699376128 bytes)
+
+# v6 相对 v5：libmali-valhall-g610-g29p1-x11-wayland-gbm 1.9-1（blob g29p1-11eac1）、
+#   ocl-icd-libopencl1 2.3.3-1、clinfo 3.0.25.02.14-1、libvulkan1 1.4.309.0-1、
+#   /lib/firmware/g29p1-11eac0.mali_csffw.bin -> mali_csffw.bin（Armbian g610 固件 sha256 60ffa376…）、
+#   udev KERNEL=="mali0" MODE=0666、modules-load valhall_kbase、/usr/local/bin/gpu-info、
+#   nputop 更新为 md5 0c3fb3bb380d406237174d863724a401；内核/NPU/rkllm/docker 未改。
+#   已刷 v4/v5 的板子不必重刷，执行 gpu-hotfix/install-gpu.sh 即可（目录内另有独立 SHA256SUMS）。
+
+033bfc813276deec0e0b54725356f77f24d53eff2ee05a16b51df81c95984a8a  Armbian_26.11.0_rockchip_bdy-g98_trixie_6.1.157-rk3588_npu_server_2026.12.05_v5.img.gz   NPU 上一版(1226677941 bytes)
+79b3c07b245ad9707b1fe456a1c00a00c7a18136d5696812c68ba995cd2335a4  v5 解压后镜像 (3699376128 bytes)
+
+# v5 = v4 + OpenAI 兼容层
+#   + /opt/AiModel/rkllm/rkllm-openai.py     md5 408ddf6d98e1b7c64f9c95c37022982d  （与 .161 实机运行版一致）
+#   + /etc/systemd/system/rkllm-openai.service  md5 8875f1fa0e179b0fd27ca3491f11201a
+#   两个 unit 均默认 disable（openai 的 Wants= 会把 8.7GB 后端一起拉起，而镜像内无模型）
+#   已在镜像内用复刻后端起 18080/18090 实跑：流式重组无重复、503 排队客户端无感、超限回 400
+
+cf42e59cbabef794ef9e3357707e40739106252312b62d31baee37b3331dcdfd  Armbian_26.11.0_rockchip_bdy-g98_trixie_6.1.157-rk3588_npu_server_2026.12.05_v4.img.gz   含 root密码/时区/docker；缺 rkllm-openai
+20f900f1caf606fa8ee247ee66d123062a04949cb9409505c1aca1bf704aa48f  v4 解压后镜像 (3699376128 bytes)
+
+# v4 相对 v3：root 123456 + mist(123456, uid1000)、Asia/Shanghai 两处一致、docker 全套 enable、
+#             并补上 v1–v3 漏掉的 python3-flask/requests/cifs-utils/libgomp1（否则 rkllm.service 起不来）
+13aa35262647dee631d1dcfd8a080d00812acefb12d2ad22a62de40282e7f264  Armbian_26.11.0_rockchip_bdy-g98_trixie_6.1.157-rk3588_npu_server_2026.12.05_v3.img.gz   含 nputop + sudoers + rkllm.service；缺 flask，刷机后需手工 apt 装
+3c8ab88934f44b31a965d2410e62a87263159d58ad42ce9bea5b7012731d9229  v3 解压后镜像 (3699376128 bytes)
+590c610a86780df04edbb4d9805e6c5811bafe24fa8c9d6aaa9920835c071dfe  Armbian_26.11.0_rockchip_bdy-g98_trixie_6.1.157-rk3588_npu_server_2026.12.05_v2.img.gz  缺 nputop
+aabed08387d11451c121a82348accf34ff3da1586f5ee10f2d0dbc24c986efa0  v2 解压后镜像 (3699376128 bytes)
+6ca063c184a54a02046ad1cb40af797329594bb37fb8e5d1f60da007a522b661  Armbian_26.11.0_rockchip_bdy-g98_trixie_6.1.157-rk3588_npu_server_2026.12.05.img.gz      v1，已废弃（属主/probe 有 bug）
+b3ffa5f0673ab424dd3f41507d801935a6b6d578b4fc5d22e7c5e8e5b20cbb6a  v1 解压后镜像 (3699376128 bytes)
+
+# 模型文件（不在固件里，刷机后从 NAS 拷；别让 Windows 当中转，实测 75KB/s）
+fa648bf52e180d6f076192f5c11a12697dcd2af69b2311905e3fdd207c1757d6  Huihui-Qwen3-8B-abliterated-v2_W8A8_RK3588.rkllm (8863851060 bytes, //192.168.100.136/emmc/AiModel/rkllm/)

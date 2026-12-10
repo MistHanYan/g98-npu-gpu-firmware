@@ -1,0 +1,17 @@
+[Unit]
+Description=RKLLM 8B on RK3588 NPU (Huihui-Qwen3-8B-abliterated-v2 W8A8)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/AiModel/rkllm/server
+ExecStart=/usr/bin/python3 flask_server.py --rkllm_model_path /opt/AiModel/rkllm/Huihui-Qwen3-8B-abliterated-v2_W8A8_RK3588.rkllm --target_platform rk3588
+Environment=RKLLM_FIX_FREQ=0
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+# 模型常驻约 8.7 GiB，留上限避免 OOM 波及整机其它服务
+MemoryMax=13G
+
+[Install]
+WantedBy=multi-user.target

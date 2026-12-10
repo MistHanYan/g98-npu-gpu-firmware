@@ -1,0 +1,2 @@
+# Mali GPU (valhall_kbase) device node: allow render/video users and containers
+KERNEL=="mali0", MODE="0666"

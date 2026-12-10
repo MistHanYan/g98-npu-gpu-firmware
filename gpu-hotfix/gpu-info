@@ -1,0 +1,34 @@
+#!/bin/bash
+# GPU stack status for RK3588 (ARM Mali G610, valhall_kbase)
+echo "== kernel driver =="
+KVER=$(uname -r)
+MOD="/lib/modules/$KVER/kernel/drivers/gpu/arm/valhall/valhall_kbase.ko"
+if [ -f "$MOD" ]; then
+  modinfo "$MOD" 2>/dev/null | grep -E '^(version|filename):'
+else
+  echo "valhall_kbase.ko not found for $KVER"
+fi
+echo "-- loaded modules"
+lsmod 2>/dev/null | grep -E 'valhall|memory_group_manager' || echo "valhall_kbase not loaded"
+echo "-- device node"
+ls -l /dev/mali0 2>&1
+echo "-- devfreq"
+if [ -d /sys/class/devfreq/fb000000.gpu ]; then
+  for f in cur_freq max_freq governor load; do
+    [ -e "/sys/class/devfreq/fb000000.gpu/$f" ] && echo "$f: $(cat /sys/class/devfreq/fb000000.gpu/$f)"
+  done
+else
+  echo "/sys/class/devfreq/fb000000.gpu missing"
+fi
+echo "== userspace =="
+dpkg-query -W -f='${Package} ${Version}\n' 'libmali*' 2>/dev/null
+echo "== OpenCL =="
+if command -v clinfo >/dev/null 2>&1; then
+  clinfo -l 2>&1 | head -20
+else
+  echo "clinfo not installed"
+fi
+echo "== Vulkan ICD =="
+cat /usr/share/vulkan/icd.d/mali.json 2>/dev/null
+echo "== EGL/GLES/OpenCL libs =="
+ldconfig -p 2>/dev/null | grep -E 'libEGL\.so\.1|libGLESv2\.so\.2|libMaliOpenCL|libmali\.so|libOpenCL\.so\.1' | head -20
