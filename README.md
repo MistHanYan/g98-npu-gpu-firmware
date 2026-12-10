@@ -57,3 +57,16 @@ raw sha256 e3a3ee4905e11457b3a00fe721c07c1009c2b6071b10ab9a19e77d23882c91f1  3,6
 
 > 说明：GPU 的实际硬件握手（`/dev/mali0` + `clinfo`）与 1.2.3 转换的 8B 模型在
 > 1.3.1 runtime 下的加载仍待上板验证，详见各 README 的“未验证”小节。
+
+## 许可证 / License
+
+本项目自有内容（文档、脚本、配置、打包与校验文件）采用
+**[PolyForm Noncommercial License 1.0.0](LICENSE.md)：禁止任何商业用途**。
+商业授权请联系仓库维护者（@MistHanYan）。
+
+第三方二进制（Rockchip `librkllmrt.so` / `rkllm.h`、Arm `libmali`、Debian 软件包等）
+**不适用**本许可证，仍遵循各自上游条款，详见 [NOTICE.md](NOTICE.md)。
+Release 中的固件镜像包含上述第三方组件，刷写与使用须同时遵守其上游许可。
+
+> 注意：带“禁止商用”条款的许可证不属于 OSI 定义的开源许可证，本项目属于
+> source-available（源码公开、非商业可用）。
